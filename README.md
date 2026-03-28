@@ -44,166 +44,17 @@ The flow below focuses on how the Worker Controller creates jobs/queues and how 
 ## Sequence Diagrams
 
 ### Single Job Flow
+![Single Job Flow](https://img.plantuml.biz/plantuml/png/TLDDRnGn3BtdLrXxcWNQfHnNAcexfUBZmA9kjSTLPk8TGhDnI9ogAyH_nvDGTKhfBRAVxVUUdRF4EdBUEwKpay_x3gFIFLE4rbdqh8BaRM-3zWop3SLRb1HvZkISFCzNdsQW4snQPJJhJYU4sOeI3n5JoLnUg9yPiuI_wDsjXkO7TUdurRmaI-X_CshJybIgKe6Zzp9c2QklrsjOw60NToUBiHaqV0XucgmV7CxLfXsHbnTBkBBUN9VeP-gkAAx9wCCatqRKZ219QEmEF37WlKsSviz1tug6HlpYd4xx4ZGFk293cENEsVGTgjuzfgG7gM4AjeVk025QYfOFq_OtmJnl7sgZnm4JP67xW8lKonIHM862h5ujuTtR4_W5Oi_McZSWoo1tXsPRkVnMgYvZjBIOl1oNcl8Udv9NVpS-mNsunpuBZ_EUBNbeFgxNA-alPOdd4_m_dbJ6aAk8UWGrjgsn-PHJ-yZdIU6BnXdokDXfwz30wr5kTloIURBgyLOJvTWZw45ETT15JCmE4-WGdEpe3BsHd_47)
 
-```plantuml
-@startuml
-autonumber
-actor Client
-participant "Worker Controller API" as WC
-database "Postgres" as DB
-queue "Kafka (jobs.*)" as Kafka
-participant "Worker" as Worker
-
-Client -> WC: POST /api/v1/jobs (type=single)
-WC -> DB: FindSingleJobForToday
-WC -> DB: Create Job (if not exists)
-WC -> DB: Create Queue (status=created)
-WC -> Kafka: Publish queue message (topic by priority)
-WC -> DB: Update Queue (status=published)
-WC -> DB: Update Job (status=processing)
-WC --> Client: 201 { job_id, resolved_topic }
-
-Kafka -> Worker: Consume queue message
-Worker -> Worker: Execute Action (HTTP request)
-Worker -> Kafka: Publish status update (jobs.status_update)
-
-Kafka -> WC: Consume status update
-WC -> DB: Update Queue (done/failed + result)
-WC -> DB: Update Job (if datasource aggregation rules apply)
-@enduml
-```
 
 ### Datasource Job Flow
+![Datasource Job Flow](https://img.plantuml.biz/plantuml/png/ZPF9Rjim48RFuLCCVBAwEUvHG88aSeikXpgm2n-2mg34iQs68XakZOCWxvuXQJXUWY8tWVFFFzyikd2UMnywoNZmMeMkHijuuxM5IhQeF3CKRvlMSEMXDzFs5YcabRTQIlgy77_l0NSmgvZWdjVS8VJ6slcbHPSYewjzZn79d0wsmHoUiBk0WR9-yiKjX_vVNRjFxueKJ4-l8UIQwPEnJ0eVpucYXF6loHG6tBI3VyD1D8E-Vp1u9hPr2pQhedfqLK9baNk47xg6Fit21tVMf2UHLIJBzYLyFXt28v3Zl1Nmn7PCVXjnQ89hRscEhLfkgqrA-8g-MO7XIuGX6qsIVMH-X4Xty-S3A4gSDy4wsi0JareRk5-r4lS2k6wTT-paq3XgaZixUOCvAl7_7aoePUjMgOT4ieYrEHMos6WhjW0lSxnEgpoQv4QOraaRohwGzzwXSmdvY6NVR4CJxTvA7hKidrMSHJgNCbwl2nqUbD-SzexkongRGCQNj4QjeFzjEXrJvvJcVB6ZF-Wg8q38LFcSyziylnKxIDKBpbxUSNkROGYjSB3WT142tXED2z8Nhm_ZVeKAk9IvKGUDxen4yhwW-T4l_mm0)
 
-```plantuml
-@startuml
-autonumber
-actor Client
-participant "Worker Controller API" as WC
-database "Postgres" as DB
-participant "Datasource" as DS
-queue "Kafka (jobs.*)" as Kafka
-participant "Worker" as Worker
+### Status Update Handling Flow
+![Status Update Handling](https://img.plantuml.biz/plantuml/png/XLAnJiCm49tnLvmojQBGlL9HrNG2XZAWZjKbkPPG9pO-tr0X_fsBdG939HRBkdlltNjdhpXYYD9PWn9TBrr5mNWjjNNhiOzGx5muKIW06VBLV0W9GV64XnF2vDrLVAygKNWlli58qmHExMjIKBe-1cVjHRKqoi8AMKMtZkCn4AVEPctCoBbxo88Bs4fbMtu31OcDy9dSxDjc1jd4REnycMnGcRjoCGnbwMW4GNPgTkNGtwmNyEomWPUKx1OUNMLGnJDuoLBNn6nkVk6lYJyIHbZZUZ9a-QTmmDPIynzjH57V6ESZw3uXdZt14eQri9DGqr-DqdLUL2G_WuRgC9ol3D4GbxIJmTey3vhxu8OqRN-Sfg4hFVG3V0C0)
 
-Client -> WC: POST /api/v1/jobs (type=datasource)
-WC -> DB: Create Job (status=created)
-WC --> Client: 201 { job_id }
-
-WC -> DB: Update Job (status=extracting)
-WC -> DS: Fetch page 1
-DS --> WC: { data[], next_cursor }
-loop while next_cursor exists
-	WC -> DS: Fetch next page
-	DS --> WC: { data[], next_cursor }
-end
-WC -> DB: Update Job (status=publishing)
-loop for each record
-	WC -> DB: Create Queue (status=created)
-	WC -> Kafka: Publish queue message
-	WC -> DB: Update Queue (status=published)
-end
-WC -> DB: Update Job (status=published)
-
-Kafka -> Worker: Consume queue message
-Worker -> Worker: Execute Action (HTTP request)
-Worker -> Kafka: Publish status update (jobs.status_update)
-Kafka -> WC: Consume status update
-WC -> DB: Update Queue (done/failed + result)
-WC -> DB: Update Job when all queues complete
-@enduml
-```
-
-### Status Update Handling
-
-```plantuml
-@startuml
-autonumber
-participant "Worker" as Worker
-queue "Kafka (jobs.status_update)" as Kafka
-participant "Worker Controller" as WC
-database "Postgres" as DB
-
-Worker -> Kafka: Publish result {queue_id, status, result}
-Kafka -> WC: Consume status update
-WC -> DB: Load Queue + Job
-alt status=success
-	WC -> DB: Update Queue status=done
-else status=failed
-	WC -> DB: Update Queue status=failed
-end
-opt job type = datasource
-	WC -> DB: Compute queue summary
-	WC -> DB: Update Job status (done/failed/processing)
-end
-@enduml
-```
-
-### Burst Handling (Many Events)
+### Burst Handling (Many Events) Flow
 
 When a large burst of events arrives, the worker uses a bounded goroutine pool and a buffered channel to apply backpressure. Concurrency is capped by `WORKER_POOL_SIZE`, and short bursts are absorbed by the channel buffer (size 1000).
 
-```plantuml
-@startuml
-autonumber
-actor Producer
-queue "Kafka (jobs.*)" as Kafka
-participant "Worker (Consumer Loop)" as Loop
-queue "Buffered Channel (size=1000)" as Ch
-participant "Worker Pool (N goroutines)" as Pool
-participant "Executor" as Exec
-queue "Kafka (jobs.status_update)" as Status
-
-Producer -> Kafka: Publish many job messages
-loop polling interval
-	Loop -> Kafka: ReadMessage()
-	Loop -> Ch: Enqueue message
-end
-
-par Workers in pool
-	Pool -> Ch: Dequeue message
-	Pool -> Exec: Execute Action (HTTP)
-	Exec --> Pool: Result (success/failed)
-	Pool -> Status: Publish status update
-end
-
-note right of Ch: If burst > channel capacity, ReadMessage blocks until space is available.
-note right of Pool: Concurrency is bounded by WORKER_POOL_SIZE.
-@enduml
-```
-
-## Docker (Single Compose)
-
-This monorepo is configured to run with one root compose file using:
-- `postgres`
-- `kafka` (Confluent, KRaft mode)
-- `migrate-worker-controller` (runs SQL migrations)
-- `worker-controller`
-
-### Start all services
-```bash
-docker compose up --build -d
-```
-
-### Watch logs
-```bash
-docker compose logs -f worker-controller
-```
-
-### Check running services
-```bash
-docker compose ps
-```
-
-### Stop services
-```bash
-docker compose down
-```
-
-### Stop and remove volumes
-```bash
-docker compose down -v
-```
-
-## Endpoints
-- Worker controller health: `http://localhost:8080/health`
-- Worker controller DB health: `http://localhost:8080/health/db`
+![Burst Handling](https://img.plantuml.biz/plantuml/png/RL9TJ-Cm47p6lsBLf_G4fVTQwH1GAe7Whb51GkAbsZYRnjInWp_GzNxzhUD20V5cxywCPzPxxWEw43ijC0PhObUH4oY3TL0wMqV9rvT8aM1qYyqMeNYsbP_y68y0FGmbqRE2agf74s3qQDsM71HpQtpi-7HdRP_HwVGcTXcRXXpLC6_H6D9GUFMFVlsSJgSPF6-_rIsjPUmVs5XdOr26V8Qd-cV2uYz9ZkI6ThfybuFJX-ZNiQynK5Qw7qf2lCM7axESSmPbhBJoBNHeTi1ywCXxt90NcgD1RxLMPWFA17AlgCLHIlo1loAiVsTACJvqv-qC5YQxsoiAChL8UI3dzYpA-fpnQ9Z0ddL5drdlpPHt1da411SoA6kWk7vuAFdTL8OJHYLqSkMZ3lm1KKhMEMrGQQh71x4yaKFyF3J8GyjEZULddDgq0MmpMBjfe8hE1pW3kVzYYJrA5NR77mS1bRPoosecA0sU4GJA0xwo2wmqJRvePy-yNJ8wHqRk4hgoqTIyJDKE7fUhsyLgNIwNT-lxcwV5H9opGrxm_m00)
