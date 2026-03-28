@@ -1,0 +1,544 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-03-21T03:11:25.687Z",
+  "__export_source": "github.copilot.swagger-to-insomnia",
+  "resources": [
+    {
+      "_id": "wrk_worker_controller",
+      "_type": "workspace",
+      "name": "Worker Controller API",
+      "description": "Minimal API for worker controller.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_worker_controller_base",
+      "_type": "environment",
+      "parentId": "wrk_worker_controller",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8080/api/v1",
+        "bearer_token": ""
+      }
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_worker_controller",
+      "name": "auth"
+    },
+    {
+      "_id": "req_post__auth_login",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login user",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"\",\n  \"password\": \"\"\n}"
+      },
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_post__auth_logout",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Logout user",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/logout",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {},
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_get__auth_me",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Get current user profile",
+      "method": "GET",
+      "url": "{{ _.base_url }}/auth/me",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {},
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_post__auth_refresh",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Refresh access token",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/refresh",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {},
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_post__auth_register",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Register a new user",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"\",\n  \"name\": \"\",\n  \"password\": \"\"\n}"
+      },
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_jobs",
+      "_type": "request_group",
+      "parentId": "wrk_worker_controller",
+      "name": "jobs"
+    },
+    {
+      "_id": "req_get__jobs",
+      "_type": "request",
+      "parentId": "fld_jobs",
+      "name": "List jobs",
+      "method": "GET",
+      "url": "{{ _.base_url }}/jobs",
+      "parameters": [
+        {
+          "name": "status",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "runner",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "priority",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "topic",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "from",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "to",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "page",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "limit",
+          "value": "",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {},
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_post__jobs",
+      "_type": "request",
+      "parentId": "fld_jobs",
+      "name": "Create a job",
+      "method": "POST",
+      "url": "{{ _.base_url }}/jobs",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"data\": {},\n  \"priority\": \"high\",\n  \"runner\": \"\",\n  \"type\": \"single\"\n}"
+      },
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_get__jobs_queues",
+      "_type": "request",
+      "parentId": "fld_jobs",
+      "name": "List queues",
+      "method": "GET",
+      "url": "{{ _.base_url }}/jobs/queues",
+      "parameters": [
+        {
+          "name": "status",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "topic",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "job_id",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "runner",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "page",
+          "value": "",
+          "disabled": true
+        },
+        {
+          "name": "limit",
+          "value": "",
+          "disabled": true
+        }
+      ],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {},
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_post__jobs_queues_retry",
+      "_type": "request",
+      "parentId": "fld_jobs",
+      "name": "Retry failed queues",
+      "method": "POST",
+      "url": "{{ _.base_url }}/jobs/queues/retry",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"limit\": 0\n}"
+      },
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_get__jobs_queues__id_",
+      "_type": "request",
+      "parentId": "fld_jobs",
+      "name": "Get queue",
+      "method": "GET",
+      "url": "{{ _.base_url }}/jobs/queues/{{ id }}",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {},
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_get__jobs__id_",
+      "_type": "request",
+      "parentId": "fld_jobs",
+      "name": "Get job",
+      "method": "GET",
+      "url": "{{ _.base_url }}/jobs/{{ id }}",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {},
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_post__jobs__id__retry",
+      "_type": "request",
+      "parentId": "fld_jobs",
+      "name": "Retry job",
+      "method": "POST",
+      "url": "{{ _.base_url }}/jobs/{{ id }}/retry",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{}"
+      },
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_users",
+      "_type": "request_group",
+      "parentId": "wrk_worker_controller",
+      "name": "users"
+    },
+    {
+      "_id": "req_get__users",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Get all users",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {},
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_post__users",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Create a new user",
+      "method": "POST",
+      "url": "{{ _.base_url }}/users",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{}"
+      },
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_get__users__id_",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Get user by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users/{{ id }}",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {},
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_put__users__id_",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Update user",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/users/{{ id }}",
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "disabled": false
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{}"
+      },
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_delete__users__id_",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Delete user",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/users/{{ id }}",
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.bearer_token }}",
+        "prefix": "Bearer"
+      },
+      "body": {},
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    }
+  ]
+}
